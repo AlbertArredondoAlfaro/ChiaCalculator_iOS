@@ -1,0 +1,27 @@
+{
+  "configurations" : [
+    {
+      "id" : "1A594630-C0F8-45E5-B62C-4FA4217F029B",
+      "name" : "All tests",
+      "options" : { }
+    }
+  ],
+  "defaultOptions" : { },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:ChiaCalculator.xcodeproj",
+        "identifier" : "08CD7FACE1155B76A3E3908D",
+        "name" : "ChiaCalculatorTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:ChiaCalculator.xcodeproj",
+        "identifier" : "90B1F884F9A25A324C63169C",
+        "name" : "ChiaCalculatorUITests"
+      }
+    }
+  ],
+  "version" : 1
+}

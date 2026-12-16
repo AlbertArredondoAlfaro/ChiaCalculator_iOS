@@ -1,0 +1,31 @@
+{
+  "configurations" : [
+    {
+      "id" : "A77A2DC2-8AB2-4F85-9C18-27B080EA8B6D",
+      "name" : "App Store screenshots",
+      "options" : { }
+    }
+  ],
+  "defaultOptions" : {
+    "environmentVariableEntries" : [
+      {
+        "key" : "CAPTURE_LISTING",
+        "value" : "1"
+      }
+    ]
+  },
+  "testTargets" : [
+    {
+      "selectedTests" : [
+        "ChiaCalculatorUITests/testWideLayoutPlacesResultsBesideInputs()",
+        "ChiaCalculatorUITests/testCaptureLocalizedListingScreenshots()"
+      ],
+      "target" : {
+        "containerPath" : "container:ChiaCalculator.xcodeproj",
+        "identifier" : "90B1F884F9A25A324C63169C",
+        "name" : "ChiaCalculatorUITests"
+      }
+    }
+  ],
+  "version" : 1
+}
