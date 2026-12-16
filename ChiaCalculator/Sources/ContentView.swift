@@ -5,36 +5,53 @@ struct ContentView: View {
     @State private var showError = false
     @State private var hasAppeared = false
     @State private var sliderValue: Double = 0
+    @State private var plotText = "10"
     @State private var refreshTapCount = 0
     @State private var refreshSpinAngle: Double = 0
     @State private var isSliderEditing = false
-    @State private var plotUpdateFromSlider = false
     @FocusState private var isPlotFieldFocused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         @Bindable var model = model
 
-        ZStack {
-            BackgroundView()
+        GeometryReader { geometry in
+            let contentWidth = min(max(0, geometry.size.width - 40), AdaptiveLayoutPolicy.maximumWidth)
+            let usesColumns = AdaptiveLayoutPolicy.usesColumns(
+                availableWidth: contentWidth,
+                accessibilityTextSize: dynamicTypeSize.isAccessibilitySize
+            )
+            let sectionWidth = usesColumns ? (contentWidth - AdaptiveLayoutPolicy.spacing) / 2 : contentWidth
+            let sectionLayout = usesColumns
+                ? AnyLayout(HStackLayout(alignment: .top, spacing: AdaptiveLayoutPolicy.spacing))
+                : AnyLayout(VStackLayout(alignment: .leading, spacing: AdaptiveLayoutPolicy.spacing))
 
-            ScrollView {
-                VStack(spacing: 20) {
-                    heroSection
-                    inputSection
-                    resultsSection
-                    lastUpdatedView
+            ZStack {
+                BackgroundView()
+
+                ScrollView {
+                    VStack(spacing: AdaptiveLayoutPolicy.spacing) {
+                        heroSection(availableWidth: contentWidth)
+                        sectionLayout {
+                            inputSection(availableWidth: sectionWidth)
+                                .frame(maxWidth: .infinity)
+                            resultsSection
+                                .frame(maxWidth: .infinity)
+                        }
+                        lastUpdatedView
+                    }
+                    .frame(maxWidth: AdaptiveLayoutPolicy.maximumWidth)
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 32)
+                    .frame(maxWidth: .infinity)
+                    .opacity(hasAppeared ? 1 : 0)
+                    .animation(reduceMotion ? .none : .easeOut(duration: 0.6), value: hasAppeared)
                 }
-                .frame(maxWidth: contentMaxWidth)
-                .padding(.horizontal, 20)
-                .padding(.bottom, 32)
-                .opacity(hasAppeared ? 1 : 0)
-                .animation(reduceMotion ? .none : .easeOut(duration: 0.6), value: hasAppeared)
+                .scrollDismissesKeyboard(.interactively)
+                .scrollIndicators(.hidden)
             }
-            .scrollDismissesKeyboard(.interactively)
-            .scrollIndicators(.hidden)
         }
         .contentShape(Rectangle())
         .onTapGesture {
@@ -43,6 +60,7 @@ struct ContentView: View {
         .task {
             hasAppeared = true
             sliderValue = sliderPosition(for: model.plotCount)
+            plotText = String(model.plotCount)
             await model.loadIfNeeded()
         }
         .onChange(of: model.errorMessage) {
@@ -71,6 +89,7 @@ struct ContentView: View {
                     Button(String(localized: "keyboard_done")) {
                         isPlotFieldFocused = false
                     }
+                    .accessibilityIdentifier("keyboard.done")
                     .font(.callout.weight(.semibold))
                     .padding(.vertical, 8)
                     .padding(.horizontal, 14)
@@ -86,12 +105,17 @@ struct ContentView: View {
         .animation(reduceMotion ? .none : .easeOut(duration: 0.2), value: isPlotFieldFocused)
     }
 
-    private var heroSection: some View {
-        LiquidGlassCard {
+    private func heroSection(availableWidth: CGFloat) -> some View {
+        let chipsLayout = AdaptiveLayoutPolicy.stacksControls(
+            availableWidth: availableWidth,
+            accessibilityTextSize: dynamicTypeSize.isAccessibilitySize
+        ) ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+          : AnyLayout(HStackLayout(alignment: .bottom, spacing: 14))
+        return LiquidGlassCard {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .top) {
                     Text(String(localized: "app_title"))
-                        .font(.system(size: 33, weight: .bold, design: .rounded))
+                        .font(.system(.largeTitle, design: .rounded, weight: .bold))
                         .foregroundStyle(.primary)
                         .shadow(color: Theme.glow.opacity(0.35), radius: 12, x: 0, y: 6)
                     Spacer()
@@ -102,7 +126,7 @@ struct ContentView: View {
                     .font(.system(size: 15, weight: .medium, design: .rounded))
                     .foregroundStyle(.secondary)
 
-                HStack(alignment: .bottom, spacing: 14) {
+                chipsLayout {
                     HeroChip(title: String(localized: "owned_space_label"), value: ownedSpaceText, iconName: "externaldrive.fill")
                         .frame(maxWidth: .infinity)
                         .layoutPriority(1)
@@ -117,14 +141,22 @@ struct ContentView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private var inputSection: some View {
-        LiquidGlassCard {
+    private func inputSection(availableWidth: CGFloat) -> some View {
+        let stacksControls = AdaptiveLayoutPolicy.stacksControls(
+            availableWidth: availableWidth,
+            accessibilityTextSize: dynamicTypeSize.isAccessibilitySize
+        )
+        let controlsLayout = stacksControls
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+            : AnyLayout(HStackLayout(spacing: 12))
+        return LiquidGlassCard {
             VStack(alignment: .leading, spacing: 16) {
                 SectionHeader(title: String(localized: "input_section_title"))
+                    .accessibilityIdentifier("layout.input")
 
                 VStack(spacing: 12) {
                     HStack(alignment: .center, spacing: 12) {
-                        TextField("10", value: $model.plotCount, format: .number)
+                        TextField("10", text: $plotText)
                             .textFieldStyle(.plain)
                             .keyboardType(.numberPad)
                             .multilineTextAlignment(.center)
@@ -138,9 +170,23 @@ struct ContentView: View {
                             .frame(maxWidth: .infinity)
                             .tint(Theme.accent)
                             .accessibilityLabel(String(localized: "plots_label"))
+                            .accessibilityIdentifier("plots.field")
                             .focused($isPlotFieldFocused)
+                            .onChange(of: plotText) {
+                                guard isPlotFieldFocused, let count = Int(plotText),
+                                      (1...model.maxPlots).contains(count) else { return }
+                                model.plotCount = count
+                            }
+                            .onChange(of: isPlotFieldFocused) {
+                                if !isPlotFieldFocused {
+                                    plotText = String(model.plotCount)
+                                }
+                            }
                             .onChange(of: model.plotCount) {
-                                guard !isSliderEditing, !plotUpdateFromSlider else { return }
+                                if !isPlotFieldFocused {
+                                    plotText = String(model.plotCount)
+                                }
+                                guard !isSliderEditing else { return }
                                 sliderValue = sliderPosition(for: model.plotCount)
                             }
 
@@ -155,12 +201,17 @@ struct ContentView: View {
                         get: { sliderValue },
                         set: { newValue in
                             sliderValue = newValue
-                            plotUpdateFromSlider = true
                             model.plotCount = plotsForSlider(newValue)
                         }
                     ), in: 0...1, onEditingChanged: { editing in
                         isSliderEditing = editing
+                        if editing {
+                            isPlotFieldFocused = false
+                        } else {
+                            sliderValue = sliderPosition(for: model.plotCount)
+                        }
                     })
+                    .accessibilityIdentifier("plots.slider")
                     .tint(Theme.accent)
                     .sensoryFeedback(.selection, trigger: model.plotCount)
                 }
@@ -172,13 +223,17 @@ struct ContentView: View {
                         .strokeBorder(Color.white.opacity(0.08), lineWidth: 1)
                 )
 
-                HStack(spacing: 12) {
-                    Picker(String(localized: "k_size_label"), selection: $model.selectedKSize) {
-                        ForEach(KSize.allCases) { size in
-                            Text(size.label).tag(size)
+                controlsLayout {
+                    if stacksControls {
+                        kSizeMenu
+                    } else {
+                        Picker(String(localized: "k_size_label"), selection: $model.selectedKSize) {
+                            ForEach(KSize.allCases) { size in
+                                Text(size.label).tag(size)
+                            }
                         }
+                        .pickerStyle(.segmented)
                     }
-                    .pickerStyle(.segmented)
 
                     Picker(String(localized: "compression_label"), selection: $model.selectedCompression) {
                         ForEach(CompressionLevel.allCases) { level in
@@ -197,11 +252,23 @@ struct ContentView: View {
         .modifier(CardEntrance(delay: 0.05, reduceMotion: reduceMotion))
     }
 
+    private var kSizeMenu: some View {
+        @Bindable var model = model
+        return Picker(String(localized: "k_size_label"), selection: $model.selectedKSize) {
+            ForEach(KSize.allCases) { size in
+                Text(size.label).tag(size)
+            }
+        }
+        .pickerStyle(.menu)
+        .tint(Theme.accent)
+    }
+
     private var resultsSection: some View {
         VStack(spacing: 16) {
             LiquidGlassCard {
                 VStack(alignment: .leading, spacing: 12) {
                     SectionHeader(title: String(localized: "network_section_title"))
+                    .accessibilityIdentifier("layout.network")
                     ResultRow(title: String(localized: "netspace_label"), value: netspaceText)
                     ResultRow(title: String(localized: "owned_space_percent_label"), value: ownedSpacePercentText)
                     ResultRow(title: String(localized: "block_reward_label"), value: blockRewardText)
@@ -255,6 +322,7 @@ struct ContentView: View {
             }
         }
         .accessibilityLabel(String(localized: "last_updated_label"))
+        .accessibilityIdentifier("data.updated")
     }
 
     private var refreshButton: some View {
@@ -320,26 +388,19 @@ struct ContentView: View {
     }
 
     private func plotsForSlider(_ value: Double) -> Int {
-        let minPlots = 1.0
-        let maxPlots = 200_000.0
-        let exponent = 4.0
-        let scaled = pow(value, exponent)
-        return Int((minPlots + (maxPlots - minPlots) * scaled).rounded())
+        PlotSliderScale.plots(for: value, maximumPlots: model.maxPlots)
     }
 
     private func sliderPosition(for plots: Int) -> Double {
-        let minPlots = 1.0
-        let maxPlots = 200_000.0
-        let exponent = 4.0
-        let clamped = min(max(Double(plots), minPlots), maxPlots)
-        let normalized = (clamped - minPlots) / (maxPlots - minPlots)
-        return pow(normalized, 1.0 / exponent)
+        PlotSliderScale.position(for: plots, maximumPlots: model.maxPlots)
     }
 
     private func adjustPlots(by delta: Int) {
         let next = max(1, model.plotCount + delta)
+        isPlotFieldFocused = false
         model.plotCount = next
-        sliderValue = sliderPosition(for: next)
+        plotText = String(model.plotCount)
+        sliderValue = sliderPosition(for: model.plotCount)
     }
 
     private var blockRewardText: String {
@@ -362,8 +423,37 @@ struct ContentView: View {
         refreshSpinAngle += 360
     }
 
-    private var contentMaxWidth: CGFloat? {
-        horizontalSizeClass == .regular ? 540 : nil
+}
+
+enum AdaptiveLayoutPolicy {
+    static let maximumWidth: CGFloat = 1080
+    static let spacing: CGFloat = 20
+
+    static func usesColumns(availableWidth: CGFloat, accessibilityTextSize: Bool) -> Bool {
+        !accessibilityTextSize && availableWidth >= 600
+    }
+
+    static func stacksControls(availableWidth: CGFloat, accessibilityTextSize: Bool) -> Bool {
+        accessibilityTextSize || availableWidth < 360
+    }
+}
+
+enum PlotSliderScale {
+    private static let minimumPlots = 1.0
+    private static let exponent = 4.0
+
+    static func plots(for position: Double, maximumPlots: Int) -> Int {
+        let maximum = Double(maximumPlots)
+        let clampedPosition = min(max(position, 0), 1)
+        let scaled = pow(clampedPosition, exponent)
+        return Int((minimumPlots + (maximum - minimumPlots) * scaled).rounded())
+    }
+
+    static func position(for plots: Int, maximumPlots: Int) -> Double {
+        let maximum = Double(maximumPlots)
+        let clamped = min(max(Double(plots), minimumPlots), maximum)
+        let normalized = (clamped - minimumPlots) / (maximum - minimumPlots)
+        return pow(normalized, 1.0 / exponent)
     }
 }
 
@@ -382,25 +472,46 @@ private struct ResultRow: View {
     let value: String
     var secondary: String? = nil
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
-        HStack {
-            Text(title)
-                .font(.callout.weight(.semibold))
-                .foregroundStyle(.secondary)
-            Spacer()
-            VStack(alignment: .trailing, spacing: 2) {
-                Text(value)
-                    .font(.callout.weight(.semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(.primary)
-                if let secondary {
-                    Text(secondary)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+        ViewThatFits(in: .horizontal) {
+            if !dynamicTypeSize.isAccessibilitySize {
+                HStack(spacing: 12) {
+                    rowTitle
+                    Spacer(minLength: 12)
+                    rowValue(alignment: .trailing)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
+            VStack(alignment: .leading, spacing: 4) {
+                rowTitle
+                rowValue(alignment: .trailing)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .combine)
+    }
+
+    private var rowTitle: some View {
+        Text(title)
+            .font(.callout.weight(.semibold))
+            .foregroundStyle(.secondary)
+    }
+
+    private func rowValue(alignment: HorizontalAlignment) -> some View {
+        VStack(alignment: alignment, spacing: 2) {
+            Text(value)
+                .font(.callout.weight(.semibold))
+                .monospacedDigit()
+                .foregroundStyle(.primary)
+            if let secondary {
+                Text(secondary)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
     }
 }
 
@@ -444,14 +555,12 @@ private struct HeroChip: View {
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .minimumScaleFactor(0.85)
+                .fixedSize(horizontal: false, vertical: true)
             Text(value)
-                .font(.system(size: 22, weight: .bold, design: .rounded))
+                .font(.system(.title2, design: .rounded, weight: .bold))
                 .monospacedDigit()
                 .foregroundStyle(.primary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.85)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.vertical, 12)
         .padding(.horizontal, 12)
@@ -515,18 +624,22 @@ private struct StepperControl: View {
                     .font(.system(size: 14, weight: .bold))
                     .frame(width: 30, height: 30)
                     .background(.thinMaterial, in: Circle())
+                    .frame(width: 44, height: 44)
             }
             .buttonStyle(ScaleButtonStyle())
             .accessibilityLabel(String(localized: "increase_plots_label"))
+            .accessibilityIdentifier("plots.increase")
 
             Button(action: onDecrease) {
                 Image(systemName: "minus")
                     .font(.system(size: 14, weight: .bold))
                     .frame(width: 30, height: 30)
                     .background(.thinMaterial, in: Circle())
+                    .frame(width: 44, height: 44)
             }
             .buttonStyle(ScaleButtonStyle())
             .accessibilityLabel(String(localized: "decrease_plots_label"))
+            .accessibilityIdentifier("plots.decrease")
         }
     }
 }

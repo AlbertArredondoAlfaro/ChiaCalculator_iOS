@@ -1,0 +1,32 @@
+{
+  "es-ES": {
+    "subtitle": "Rendimiento y plots XCH",
+    "keywords": "farming,minería,espacio,compresión,ganancias,probabilidad,recompensas,cripto",
+    "description": "Calcula el rendimiento estimado de tus plots de Chia y compara tus posibilidades de obtener recompensas en XCH.\n\nIntroduce el número de plots y elige su tamaño y compresión. La calculadora combina esos datos con las estadísticas de red disponibles para mostrar estimaciones por hora, día y mes.\n\n• Consulta el netspace de la red y el precio de XCH en USD.\n• Estima tus ganancias en XCH y USD.\n• Consulta la probabilidad de ganar y el tiempo esperado hasta una recompensa.\n• Compara tamaños k32, k33 y k34 y niveles de compresión.\n\nLas cifras son estimaciones y pueden variar con las condiciones de la red.",
+    "whatsNew": "Diseño adaptable para pantallas grandes y plegables. Mejoramos la edición del número de plots y la sincronización del deslizador."
+  },
+  "ca": {
+    "subtitle": "Rendiment i plots XCH",
+    "keywords": "farming,mineria,espai,compressió,guanys,probabilitat,recompenses,cripto",
+    "description": "Calcula el rendiment estimat dels teus plots de Chia i compara les probabilitats d’obtenir recompenses en XCH.\n\nIntrodueix el nombre de plots i tria’n la mida i la compressió. La calculadora combina aquestes dades amb les estadístiques disponibles de la xarxa per mostrar estimacions per hora, dia i mes.\n\n• Consulta el netspace de la xarxa i el preu de XCH en USD.\n• Estima els guanys en XCH i USD.\n• Consulta la probabilitat de guanyar i el temps esperat fins a una recompensa.\n• Compara les mides k32, k33 i k34 i els nivells de compressió.\n\nLes xifres són estimacions i poden variar segons les condicions de la xarxa.",
+    "whatsNew": "Disseny adaptable per a pantalles grans i plegables. Hem millorat l’edició del nombre de plots i la sincronització del control lliscant."
+  },
+  "en-GB": {
+    "subtitle": "XCH farming yield estimates",
+    "keywords": "farmer,plots,netspace,compression,earnings,crypto,rewards,probability",
+    "description": "Estimate your Chia plot returns and compare your chances of earning XCH rewards.\n\nEnter your plot count and choose a size and compression level. The calculator combines your inputs with available network statistics to estimate hourly, daily and monthly results.\n\n• View network space and the XCH price in USD.\n• Estimate earnings in XCH and USD.\n• Check win probabilities and expected time to a reward.\n• Compare k32, k33 and k34 plots and compression levels.\n\nResults are estimates and may change with network conditions.",
+    "whatsNew": "Adaptive layouts for larger and foldable displays. Improved plot-count editing and slider synchronisation."
+  },
+  "fr-FR": {
+    "subtitle": "Estimation des gains XCH",
+    "keywords": "farming,plots,netspace,compression,rendement,récompenses,probabilité,crypto",
+    "description": "Estimez le rendement de vos plots Chia et comparez vos chances de recevoir des récompenses en XCH.\n\nSaisissez le nombre de plots et choisissez leur taille et leur compression. La calculatrice associe ces données aux statistiques disponibles du réseau pour fournir des estimations par heure, jour et mois.\n\n• Consultez le netspace du réseau et le prix du XCH en USD.\n• Estimez les gains en XCH et en USD.\n• Consultez les probabilités de gain et le délai attendu avant une récompense.\n• Comparez les tailles k32, k33 et k34 et les niveaux de compression.\n\nCes chiffres sont des estimations et peuvent varier selon les conditions du réseau.",
+    "whatsNew": "Interface adaptée aux grands écrans et aux écrans pliables. La saisie du nombre de plots et la synchronisation du curseur ont été améliorées."
+  },
+  "de-DE": {
+    "subtitle": "XCH-Ertragsprognose",
+    "keywords": "farming,plots,netspace,kompression,erträge,belohnung,wahrscheinlichkeit,krypto",
+    "description": "Schätzen Sie die Erträge Ihrer Chia-Plots und vergleichen Sie Ihre Chancen auf XCH-Belohnungen.\n\nGeben Sie die Plot-Anzahl ein und wählen Sie Größe und Kompressionsstufe. Der Rechner kombiniert Ihre Angaben mit verfügbaren Netzwerkdaten und zeigt Schätzwerte pro Stunde, Tag und Monat.\n\n• Sehen Sie den Netzwerkplatz und den XCH-Preis in USD.\n• Schätzen Sie Erträge in XCH und USD.\n• Prüfen Sie Gewinnwahrscheinlichkeit und erwartete Zeit bis zur Belohnung.\n• Vergleichen Sie k32-, k33- und k34-Plots sowie Kompressionsstufen.\n\nDie Werte sind Schätzungen und können sich mit den Netzwerkbedingungen ändern.",
+    "whatsNew": "Anpassbares Layout für große und faltbare Displays. Verbesserte Eingabe der Plot-Anzahl und Synchronisierung des Reglers."
+  }
+}

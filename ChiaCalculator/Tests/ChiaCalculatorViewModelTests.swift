@@ -31,4 +31,26 @@ final class ChiaCalculatorViewModelTests: XCTestCase {
         let expectedBytes = expectedGiB * pow(1024.0, 3.0)
         XCTAssertEqual(model.ownedSpaceBytes, expectedBytes, accuracy: 1.0)
     }
+
+    func testAdaptiveColumnsFollowAvailableWidthAndTextSize() {
+        XCTAssertFalse(AdaptiveLayoutPolicy.usesColumns(availableWidth: 390, accessibilityTextSize: false))
+        XCTAssertFalse(AdaptiveLayoutPolicy.usesColumns(availableWidth: 599, accessibilityTextSize: false))
+        XCTAssertTrue(AdaptiveLayoutPolicy.usesColumns(availableWidth: 600, accessibilityTextSize: false))
+        XCTAssertTrue(AdaptiveLayoutPolicy.usesColumns(availableWidth: 1024, accessibilityTextSize: false))
+        XCTAssertFalse(AdaptiveLayoutPolicy.usesColumns(availableWidth: 1024, accessibilityTextSize: true))
+    }
+
+    func testControlsStackForNarrowOrAccessibleLayouts() {
+        XCTAssertTrue(AdaptiveLayoutPolicy.stacksControls(availableWidth: 320, accessibilityTextSize: false))
+        XCTAssertFalse(AdaptiveLayoutPolicy.stacksControls(availableWidth: 360, accessibilityTextSize: false))
+        XCTAssertTrue(AdaptiveLayoutPolicy.stacksControls(availableWidth: 600, accessibilityTextSize: true))
+    }
+
+    func testPlotSliderScaleCoversTheFullPlotCountRange() {
+        let maximumPlots = 10_000_000
+        XCTAssertEqual(PlotSliderScale.plots(for: 0, maximumPlots: maximumPlots), 1)
+        XCTAssertEqual(PlotSliderScale.plots(for: 1, maximumPlots: maximumPlots), maximumPlots)
+        XCTAssertEqual(PlotSliderScale.position(for: maximumPlots, maximumPlots: maximumPlots), 1)
+        XCTAssertGreaterThan(PlotSliderScale.plots(for: 0.99, maximumPlots: maximumPlots), 200_000)
+    }
 }
