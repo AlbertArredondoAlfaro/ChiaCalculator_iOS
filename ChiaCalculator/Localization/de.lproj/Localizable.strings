@@ -13,7 +13,7 @@
 "netspace_label" = "Gesamter Netspace";
 "owned_space_percent_label" = "% Eigener Speicher";
 "block_reward_label" = "Blockbelohnung";
-"expected_time_label" = "Zeit bis zum Gewinn";
+"expected_time_label" = "Gewinn in";
 "earnings_section_title" = "Erträge";
 "hourly_label" = "Stündlich";
 "daily_label" = "Täglich";
@@ -28,4 +28,4 @@
 "error_title" = "Netzwerkfehler";
 "error_ok" = "OK";
 "hours_format" = "%.1f Stunden";
-"days_format" = "%.1f Tage";
+"days_format" = "%.1f Tagen";
