@@ -434,7 +434,7 @@ enum AdaptiveLayoutPolicy {
     }
 
     static func stacksControls(availableWidth: CGFloat, accessibilityTextSize: Bool) -> Bool {
-        accessibilityTextSize || availableWidth < 360
+        accessibilityTextSize || availableWidth < 340
     }
 }
 
