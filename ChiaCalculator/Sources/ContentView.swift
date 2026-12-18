@@ -44,6 +44,7 @@ struct ContentView: View {
                     }
                     .frame(maxWidth: AdaptiveLayoutPolicy.maximumWidth)
                     .padding(.horizontal, 20)
+                    .padding(.top, 32)
                     .padding(.bottom, 32)
                     .frame(maxWidth: .infinity)
                     .opacity(hasAppeared ? 1 : 0)
@@ -139,6 +140,7 @@ struct ContentView: View {
         }
         .overlay(HeroMesh(), alignment: .topTrailing)
         .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("layout.hero")
     }
 
     private func inputSection(availableWidth: CGFloat) -> some View {

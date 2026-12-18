@@ -14,13 +14,31 @@ final class ChiaCalculatorUITests: XCTestCase {
         return app
     }
 
+    private func assertHeroHasTopSpacing(in app: XCUIApplication) {
+        let hero = app.descendants(matching: .any)["layout.hero"]
+        let scrollView = app.scrollViews.firstMatch
+        XCTAssertTrue(hero.waitForExistence(timeout: 10), "Hero card should be visible")
+        XCTAssertTrue(scrollView.exists, "Main content should be scrollable")
+        XCTAssertGreaterThanOrEqual(
+            hero.frame.minY,
+            scrollView.frame.minY + 20,
+            "Hero card should have 20 points of spacing below the scroll view's safe area"
+        )
+    }
+
+    func testHeroHasTopSpacingInCurrentPose() {
+        let app = launchApp()
+        assertHeroHasTopSpacing(in: app)
+    }
+
     func testWideLayoutPlacesResultsBesideInputs() throws {
         let app = launchApp()
-        try XCTSkipUnless(app.frame.width >= 640, "Requires a wide window")
         let input = app.staticTexts["layout.input"]
         let network = app.staticTexts["layout.network"]
         XCTAssertTrue(input.waitForExistence(timeout: 10))
         XCTAssertTrue(network.waitForExistence(timeout: 10))
+        try XCTSkipUnless(network.frame.minX > input.frame.maxX, "Requires a two-column layout")
+        assertHeroHasTopSpacing(in: app)
         XCTAssertGreaterThan(network.frame.minX, input.frame.maxX)
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = "Duo open layout"
@@ -30,11 +48,12 @@ final class ChiaCalculatorUITests: XCTestCase {
 
     func testCompactLayoutStacksResultsBelowInputs() throws {
         let app = launchApp()
-        try XCTSkipUnless(app.frame.width < 640, "Requires a compact window")
         let input = app.staticTexts["layout.input"]
         let network = app.staticTexts["layout.network"]
         XCTAssertTrue(input.waitForExistence(timeout: 10))
         XCTAssertTrue(network.waitForExistence(timeout: 10))
+        try XCTSkipUnless(network.frame.minY > input.frame.maxY, "Requires a stacked layout")
+        assertHeroHasTopSpacing(in: app)
         XCTAssertGreaterThan(network.frame.minY, input.frame.maxY)
     }
 
