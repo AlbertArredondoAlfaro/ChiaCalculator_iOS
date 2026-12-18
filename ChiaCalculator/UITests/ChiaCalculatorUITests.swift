@@ -85,7 +85,12 @@ final class ChiaCalculatorUITests: XCTestCase {
             overview.name = "\(tag)-01-overview"
             overview.lifetime = .keepAlways
             add(overview)
-            app.scrollViews.firstMatch.swipeUp()
+            let resultsScrollView = app.scrollViews.firstMatch
+            resultsScrollView.swipeUp()
+            for _ in 0..<3 where !expectedTimeRow.isHittable {
+                resultsScrollView.swipeUp()
+            }
+            XCTAssertTrue(expectedTimeRow.isHittable, "Expected time result should be visible in the results capture for \(tag)")
             let results = XCTAttachment(screenshot: app.screenshot())
             results.name = "\(tag)-02-results"
             results.lifetime = .keepAlways
