@@ -13,7 +13,7 @@
 "netspace_label" = "Gesamter Netspace";
 "owned_space_percent_label" = "% Eigener Speicher";
 "block_reward_label" = "Blockbelohnung";
-"expected_time_label" = "Erwartete Zeit bis Gewinn";
+"expected_time_label" = "Zeit bis zum Gewinn";
 "earnings_section_title" = "Erträge";
 "hourly_label" = "Stündlich";
 "daily_label" = "Täglich";

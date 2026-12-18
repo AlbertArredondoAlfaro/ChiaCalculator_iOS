@@ -38,6 +38,15 @@ final class ChiaCalculatorUITests: XCTestCase {
         XCTAssertGreaterThan(network.frame.minY, input.frame.maxY)
     }
 
+    func testExpectedTimeResultStaysOnSingleRow() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(es)", "-AppleLocale", "es_ES"]
+        app.launch()
+        XCTAssertTrue(app.descendants(matching: .any)["results.expectedTime"].waitForExistence(timeout: 20))
+        let expectedTimeRow = app.descendants(matching: .any)["results.expectedTime"]
+        XCTAssertLessThan(expectedTimeRow.frame.height, 30, "Expected time label and value should remain on one line")
+    }
+
     func testPlotControlsRemainUsableAfterRotation() {
         let app = launchApp()
         let field = app.textFields["plots.field"]
@@ -69,6 +78,9 @@ final class ChiaCalculatorUITests: XCTestCase {
             app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", region]
             app.launch()
             XCTAssertTrue(app.descendants(matching: .any)["data.updated"].waitForExistence(timeout: 35))
+            let expectedTimeRow = app.descendants(matching: .any)["results.expectedTime"]
+            XCTAssertTrue(expectedTimeRow.waitForExistence(timeout: 10), "Expected time result missing for \(tag)")
+            XCTAssertLessThan(expectedTimeRow.frame.height, 30, "Expected time label and value should remain on one line for \(tag)")
             let overview = XCTAttachment(screenshot: app.screenshot())
             overview.name = "\(tag)-01-overview"
             overview.lifetime = .keepAlways

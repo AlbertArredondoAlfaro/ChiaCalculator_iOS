@@ -273,6 +273,7 @@ struct ContentView: View {
                     ResultRow(title: String(localized: "owned_space_percent_label"), value: ownedSpacePercentText)
                     ResultRow(title: String(localized: "block_reward_label"), value: blockRewardText)
                     ResultRow(title: String(localized: "expected_time_label"), value: expectedTimeText)
+                        .accessibilityIdentifier("results.expectedTime")
                 }
             }
             .modifier(CardEntrance(delay: 0.1, reduceMotion: reduceMotion))
