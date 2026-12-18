@@ -40,8 +40,11 @@ final class ChiaCalculatorViewModelTests: XCTestCase {
         XCTAssertFalse(AdaptiveLayoutPolicy.usesColumns(availableWidth: 1024, accessibilityTextSize: true))
     }
 
-    func testControlsStackForNarrowOrAccessibleLayouts() {
+    func testControlsStackOnlyForNarrowOrAccessibleLayouts() {
         XCTAssertTrue(AdaptiveLayoutPolicy.stacksControls(availableWidth: 320, accessibilityTextSize: false))
+        XCTAssertTrue(AdaptiveLayoutPolicy.stacksControls(availableWidth: 339, accessibilityTextSize: false))
+        XCTAssertFalse(AdaptiveLayoutPolicy.stacksControls(availableWidth: 340, accessibilityTextSize: false))
+        XCTAssertFalse(AdaptiveLayoutPolicy.stacksControls(availableWidth: 353, accessibilityTextSize: false))
         XCTAssertFalse(AdaptiveLayoutPolicy.stacksControls(availableWidth: 360, accessibilityTextSize: false))
         XCTAssertTrue(AdaptiveLayoutPolicy.stacksControls(availableWidth: 600, accessibilityTextSize: true))
     }
