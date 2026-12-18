@@ -13,7 +13,7 @@
 "netspace_label" = "Netspace Total";
 "owned_space_percent_label" = "% de Espacio Propio";
 "block_reward_label" = "Recompensa por Bloque";
-"expected_time_label" = "Tiempo Esperado para Ganar";
+"expected_time_label" = "Tiempo hasta ganar";
 "earnings_section_title" = "Ganancias";
 "hourly_label" = "Por Hora";
 "daily_label" = "Por Día";
